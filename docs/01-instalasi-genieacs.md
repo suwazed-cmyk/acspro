@@ -112,30 +112,30 @@ done
 ## 7. Firewall
 
 ```bash
-sudo ufw allow 7547/tcp comment 'GenieACS CWMP dari ONT'
-sudo ufw allow from <IP-ADMIN-ANDA> to any port 3000 proto tcp comment 'GenieACS UI admin saja'
-# 7557 (NBI) dan 7567 (FS) JANGAN dibuka ke publik — cukup localhost/panel satu server.
+sudo ufw allow 2123/tcp comment 'GenieACS CWMP dari ONT'
+sudo ufw allow from <IP-ADMIN-ANDA> to any port 2121 proto tcp comment 'GenieACS UI admin saja'
+# 2122 (NBI) dan 2124 (FS) JANGAN dibuka ke publik — cukup localhost/panel satu server.
 sudo ufw enable
 ```
 
 Catatan produksi: bila panel (ACS Panel / Customer Portal) berjalan di server yang sama,
-biarkan NBI hanya mendengarkan lokal/panel. Bila panel di server lain, izinkan 7557
+biarkan NBI hanya mendengarkan lokal/panel. Bila panel di server lain, izinkan 2122
 **hanya** dari IP server panel itu.
 
 ## 8. Login pertama & pengamanan
 
-1. Buka `http://<IP-SERVER>:3000` → login `admin` / `admin`.
+1. Buka `http://<IP-SERVER>:2121` → login `admin` / `admin`.
 2. **Segera ganti password admin** (Admin → Users).
 3. Di Admin → Config, atur kredensial CWMP (`cwmp.auth` / connection request) sesuai
    kebijakan Anda, dan samakan dengan yang di-set ke ONT (lihat docs/02 bagian ManagementServer).
-4. Uji dengan 1 ONT: arahkan URL ACS ONT ke `http://<IP-atau-DOMAIN>:7547/`,
+4. Uji dengan 1 ONT: arahkan URL ACS ONT ke `http://<IP-atau-DOMAIN>:2123/`,
    `PeriodicInformEnable=true`, interval 600. Device harus muncul di menu Devices
    dengan Device ID berisi Serial Number ONT.
 
 ## 9. (Opsional) Reverse proxy + HTTPS untuk UI
 
 Untuk UI di balik domain (mis. `acs.contoh.net`) gunakan Nginx sebagai reverse proxy ke
-`127.0.0.1:3000` dan sertifikat Let's Encrypt. **CWMP (7547) biarkan HTTP langsung**
+`127.0.0.1:2121` dan sertifikat Let's Encrypt. **CWMP (2123) biarkan HTTP langsung**
 — mayoritas ONT tidak mendukung ACS URL HTTPS dengan sertifikat publik dengan benar,
 dan jalur ONT biasanya lewat jaringan manajemen/VPN tersendiri.
 
@@ -143,15 +143,15 @@ dan jalur ONT biasanya lewat jaringan manajemen/VPN tersendiri.
 
 ```bash
 sudo systemctl status genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui mongod
-ss -tlnp | grep -E '3000|7547|7557|7567|27017'
-curl -s http://127.0.0.1:7557/devices/?projection=_id | head -c 300   # NBI merespons
+ss -tlnp | grep -E '2121|2123|2122|2124|27017'
+curl -s http://127.0.0.1:2122/devices/?projection=_id | head -c 300   # NBI merespons
 tail -f /var/log/genieacs/genieacs-cwmp-access.log                     # log inform ONT
 ```
 
 | Gejala | Cek |
 |---|---|
-| UI tidak bisa dibuka | Service `genieacs-ui` jalan? Port 3000 di firewall? `journalctl -u genieacs-ui` |
-| ONT tidak muncul | ONT bisa mencapai IP:7547? URL ACS & interval di ONT benar? Log CWMP di atas |
+| UI tidak bisa dibuka | Service `genieacs-ui` jalan? Port 2121 di firewall? `journalctl -u genieacs-ui` |
+| ONT tidak muncul | ONT bisa mencapai IP:2123? URL ACS & interval di ONT benar? Log CWMP di atas |
 | Service gagal start setelah upgrade Node | Install ulang: `sudo npm install -g genieacs@1.2` lalu restart keempat service |
 | Disk penuh oleh log/debug | Batasi `GENIEACS_DEBUG_FILE` hanya saat debugging; rotasi log di `/var/log/genieacs` |
 
@@ -163,5 +163,5 @@ Seluruh langkah 1–7 di atas sudah dirangkum dalam `install/install.sh` repo in
 sudo bash install/install.sh
 ```
 
-Skrip itu **tidak** mengganti password admin dan **tidak** membuka port 7557/7567 ke publik —
+Skrip itu **tidak** mengganti password admin dan **tidak** membuka port 2122/2124 ke publik —
 dua hal itu disengaja agar Anda melakukannya secara sadar.

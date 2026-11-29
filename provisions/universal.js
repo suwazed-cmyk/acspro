@@ -10,4 +10,4 @@ declare("InternetGatewayDevice.LANDevice.1.WLANConfiguration.*.SSID", {path: Dat
 
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformEnable",   {path: now, value: now}, {value: true});
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformInterval", {path: now, value: now}, {value: 600});
-declare("InternetGatewayDevice.ManagementServer.URL",                    {path: now, value: now}, {value: "http://ACS_DOMAIN:7547/"});
+declare("InternetGatewayDevice.ManagementServer.URL",                    {path: now, value: now}, {value: "http://ACS_DOMAIN:2123/"});

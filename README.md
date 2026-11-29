@@ -70,8 +70,8 @@ Setelah selesai:
 
 | Layanan | Alamat | Kredensial |
 |---|---|---|
-| UI resmi GenieACS | `http://<IP-SERVER>:3000` | `admin` / `admin` — **ganti setelah login pertama** |
-| CWMP (untuk ONT) | `http://<IP-SERVER>:7547` | lihat `TR069-CREDENTIALS.txt` |
+| UI resmi GenieACS | `http://<IP-SERVER>:2121` | `admin` / `admin` — **ganti setelah login pertama** |
+| CWMP (untuk ONT) | `http://<IP-SERVER>:2123` | lihat `TR069-CREDENTIALS.txt` |
 
 **Panel modern tidak termasuk repo ini** — panel dikembangkan sebagai
 proyek terpisah. Repo ini berhenti di instalasi ACS-Pro (GenieACS +
@@ -88,17 +88,17 @@ yang sama (lewati import konfigurasi dengan `GENIEACS_SKIP_IMPORT=1`).
 Panduan langkah demi langkah ada di
 [docs/01-instalasi-genieacs.md](docs/01-instalasi-genieacs.md).
 
-Setelah selesai, GenieACS UI dapat dibuka di `http://<IP-SERVER>:3000`
+Setelah selesai, GenieACS UI dapat dibuka di `http://<IP-SERVER>:2121`
 (login awal `admin` / `admin` — **wajib ganti password setelah login pertama**).
 
 Port yang dipakai:
 
 | Port | Layanan | Akses |
 |---|---|---|
-| 7547 | CWMP (ONT ↔ ACS) | Publik (dari jaringan ONT) |
-| 7557 | NBI API | Hanya localhost |
-| 7567 | File Server (firmware) | Terbatas |
-| 3000 | Web UI | Hanya admin (VPN/IP whitelist) |
+| 2123 | CWMP (ONT ↔ ACS) | Publik (dari jaringan ONT) |
+| 2122 | NBI API | Hanya localhost |
+| 2124 | File Server (firmware) | Terbatas |
+| 2121 | Web UI | Hanya admin (VPN/IP whitelist) |
 
 ## Mode yang dipakai repo ini (default)
 

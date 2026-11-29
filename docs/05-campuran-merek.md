@@ -36,7 +36,7 @@ declare("InternetGatewayDevice.LANDevice.1.Hosts.Host.*", {path: Date.now()});
 const now = Date.now(86400000);
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformEnable",   {path: now, value: now}, {value: true});
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformInterval", {path: now, value: now}, {value: 600});
-declare("InternetGatewayDevice.ManagementServer.URL",                    {path: now, value: now}, {value: "http://ACS_DOMAIN:7547/"});
+declare("InternetGatewayDevice.ManagementServer.URL",                    {path: now, value: now}, {value: "http://ACS_DOMAIN:2123/"});
 ```
 Untuk ONU TR-181 (`Device.*`), buat provision kembarannya bernama `universal-tr181` dengan akar `Device.` — jangan dicampur dalam satu provision, karena `declare` ke path yang tidak ada di device akan menghasilkan fault dan menghentikan provision berikutnya.
 

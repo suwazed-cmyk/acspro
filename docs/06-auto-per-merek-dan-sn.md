@@ -5,7 +5,7 @@
 >   lebih dulu, lalu memilih indeks parameter yang sesuai merek itu.
 > - Mengikuti **SN**: setiap ONT unik per SN. Konfigurasi per pelanggan (PPPoE, SSID,
 >   paket) disimpan di luar GenieACS dengan kunci SN, lalu ditempelkan ke device
->   yang SN-nya cocok — lewat **Tags + NBI API (port 7557)**.
+>   yang SN-nya cocok — lewat **Tags + NBI API (port 2122)**.
 >
 > Identitas device di GenieACS sendiri sudah berbasis SN:
 > `Device ID = <OUI>-<ProductClass>-<SerialNumber>`,
@@ -89,7 +89,7 @@ Itulah peran SN di bagian 2.
 ```
 1. Teknisi/pelanggan dicatat di panel kamu:  SN  →  PPPoE user/pass, SSID, paket
 2. ONT colok & inform ke GenieACS  →  device muncul dengan Device ID berakhiran SN itu
-3. Panel / skrip kecil memanggil NBI GenieACS (http://<VPS>:7557):
+3. Panel / skrip kecil memanggil NBI GenieACS (http://<VPS>:2122):
    cari device berdasarkan SN, lalu pasang Tags berisi konfigurasi pelanggan itu
 4. Provision auto-brand di atas membaca Tags → set PPPoE + WiFi sesuai merek ONT itu
 5. Selesai: ONT pelanggan A (ZTE) dan pelanggan B (Huawei) dapat konfigurasi
@@ -100,13 +100,13 @@ Itulah peran SN di bagian 2.
 ```bash
 # Cari device yang Device ID-nya berakhiran SN ini
 SN="ZTEGC1234567"
-curl -s "http://127.0.0.1:7557/devices/?query=%7B%22_id%22%3A%7B%22%24regex%22%3A%22${SN}%24%22%7D%7D&projection=_id"
+curl -s "http://127.0.0.1:2122/devices/?query=%7B%22_id%22%3A%7B%22%24regex%22%3A%22${SN}%24%22%7D%7D&projection=_id"
 
 # Pasang / ubah tags pada device (ganti DEVICE_ID dengan hasil di atas, URL-encode)
-curl -X PUT "http://127.0.0.1:7557/devices/<DEVICE_ID>/tags/pppoe_user"   -d '"user@isp"'
-curl -X PUT "http://127.0.0.1:7557/devices/<DEVICE_ID>/tags/pppoe_pass"   -d '"rahasia123"'
-curl -X PUT "http://127.0.0.1:7557/devices/<DEVICE_ID>/tags/ssid"         -d '"WiFi-PelangganA"'
-curl -X PUT "http://127.0.0.1:7557/devices/<DEVICE_ID>/tags/ssid_pass"    -d '"passwordwifi"'
+curl -X PUT "http://127.0.0.1:2122/devices/<DEVICE_ID>/tags/pppoe_user"   -d '"user@isp"'
+curl -X PUT "http://127.0.0.1:2122/devices/<DEVICE_ID>/tags/pppoe_pass"   -d '"rahasia123"'
+curl -X PUT "http://127.0.0.1:2122/devices/<DEVICE_ID>/tags/ssid"         -d '"WiFi-PelangganA"'
+curl -X PUT "http://127.0.0.1:2122/devices/<DEVICE_ID>/tags/ssid_pass"    -d '"passwordwifi"'
 ```
 > Bentuk persis endpoint tags bisa sedikit beda antar versi GenieACS (1.1/1.2) —
 > verifikasi sekali di instalasi kamu lewat UI/API docs versimu. Prinsipnya tetap sama:

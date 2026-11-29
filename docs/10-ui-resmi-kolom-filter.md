@@ -6,7 +6,7 @@
 > Prinsip amannya tetap sama: hanya konfigurasi `ui.*`, tanpa mengubah
 > file GenieACS.
 
-UI resmi GenieACS (port 3000) dikustomisasi **hanya** lewat konfigurasi
+UI resmi GenieACS (port 2121) dikustomisasi **hanya** lewat konfigurasi
 `ui.*` di database — mekanisme resmi yang memang disediakan GenieACS
 (skema mengikuti bawaan v1.2 di `lib/init.ts`). Tidak ada file GenieACS
 yang diubah, jadi update GenieACS tidak merusak kustomisasi ini.

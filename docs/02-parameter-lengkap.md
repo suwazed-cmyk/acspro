@@ -89,7 +89,7 @@ Device.ManagementServer.PeriodicInformInterval
 |---|---|---|
 | `PeriodicInformEnable` | `true` | Wajib, tanpa ini ONU tidak lapor berkala |
 | `PeriodicInformInterval` | **300** (< 500 ONU) · **600–900** (500–5.000 ONU) · **1800** (> 5.000 ONU) | Terlalu kecil = CWMP banjir & VPS berat; terlalu besar = data basi |
-| `URL` | `http://<IP-atau-domain-ACS>:7547/` | Port CWMP GenieACS = 7547. Pakai domain bila IP VPS bisa berubah |
+| `URL` | `http://<IP-atau-domain-ACS>:2123/` | Port CWMP ACS-Pro = 2123 (default paket ini). Pakai domain bila IP VPS bisa berubah |
 | Username/Password ACS | Samakan semua ONU, **jangan** default pabrik | Keamanan; pisahkan dari Connection Request |
 | ConnectionRequest Username/Password | Beda dari yang di atas | Dipakai ACS untuk "memanggil" ONU (reboot/refresh instan) |
 
@@ -255,7 +255,7 @@ const now = Date.now(86400000); // cache 1 hari agar tidak set berulang tiap inf
 // Management Server
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformEnable",  {path: now, value: now}, {value: true});
 declare("InternetGatewayDevice.ManagementServer.PeriodicInformInterval",{path: now, value: now}, {value: 600});
-declare("InternetGatewayDevice.ManagementServer.URL",                 {path: now, value: now}, {value: "http://ACS_DOMAIN:7547/"});
+declare("InternetGatewayDevice.ManagementServer.URL",                 {path: now, value: now}, {value: "http://ACS_DOMAIN:2123/"});
 
 // PPPoE dari tag (sesuaikan indeks WANPPPConnection dengan tree ONU kamu)
 declare("InternetGatewayDevice.WANDevice.1.WANConnectionDevice.1.WANPPPConnection.1.Username",
@@ -306,8 +306,8 @@ Virtual parameter ini yang kemudian ditampilkan sebagai kolom di daftar Devices 
 
 ## 11. Checklist jalan pertama kali
 
-1. GenieACS services aktif: `genieacs-cwmp` (7547), `genieacs-nbi` (7557), `genieacs-fs` (7567), `genieacs-ui` (3000), MongoDB aktif.
-2. Firewall VPS: buka 7547 (CWMP) untuk ONU; 3000/7557 batasi hanya IP kamu/panel (jangan publik terbuka).
+1. GenieACS services aktif: `genieacs-cwmp` (2123), `genieacs-nbi` (2122), `genieacs-fs` (2124), `genieacs-ui` (2121), MongoDB aktif.
+2. Firewall VPS: buka 2123 (CWMP) untuk ONU; 2121/2122 batasi hanya IP kamu/panel (jangan publik terbuka).
 3. Di OLT: buat profile TR069 mengarah ke URL ACS; pastikan VLAN manajemen ONU bisa route ke VPS (atau via VPN ZeroTier seperti setup kamu).
 4. Colok 1 ONU uji → cek di UI: inform masuk, serial & model terbaca.
 5. Buka tab Parameters ONU uji → **catat indeks WAN & WLAN yang sebenarnya** → sesuaikan provision.
@@ -318,7 +318,7 @@ Virtual parameter ini yang kemudian ditampilkan sebagai kolom di daftar Devices 
 
 | Gejala | Penyebab paling umum | Cek |
 |---|---|---|
-| ONU tidak inform sama sekali | URL ACS salah / VLAN mgmt tidak route / port 7547 tertutup | Ping & curl dari jaringan ONU ke VPS:7547; cek profile TR069 di OLT |
+| ONU tidak inform sama sekali | URL ACS salah / VLAN mgmt tidak route / port 2123 tertutup | Ping & curl dari jaringan ONU ke VPS:2123; cek profile TR069 di OLT |
 | Inform masuk tapi provision tidak jalan | Indeks `{i}` salah / preset event tidak cocok / parameter read-only di merek itu | Tab Parameters device; log `genieacs-cwmp` |
 | PPPoE tidak Connected setelah set | Username/password salah, VLAN WAN belum ada (urusan OMCI/OLT), MAC terikat di BRAS | ConnectionStatus & ExternalIPAddress; cek di Mikrotik/BRAS |
 | WiFi tidak berubah | Salah indeks WLAN / password < 8 char / pakai PreSharedKey bukan KeyPassphrase | Coba kedua parameter password; cek indeks 5 GHz terpisah |

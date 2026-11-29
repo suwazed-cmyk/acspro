@@ -36,7 +36,7 @@ Mode inilah yang dipakai repo ini secara default:
 Contoh halaman: Network → Remote Management → ACS Server (FiberHome dsb.)
 
 1. `TR069 Enable` → **Enable**
-2. `URL` → `http://<ALAMAT-ACS>:7547`  ← satu-satunya isian yang diketik
+2. `URL` → `http://<ALAMAT-ACS>:2123`  ← satu-satunya isian yang diketik
 3. `Inform Enable` → **Enable**
 4. Kolom lain (Username, Password, Connection Request Path/Port/Username/
    Password, Inform Interval) **biarkan bawaan pabrik, jangan diubah**
@@ -74,7 +74,7 @@ tetapkan — uji 1 ONT baru dulu sebelum mengunci untuk semua.
 
 | Gejala | Penyebab & obat |
 |---|---|
-| ONT tidak muncul di Devices | TR069/Inform Enable belum ON, URL salah/port 7547 tertutup, atau VLAN manajemen tidak sampai ke ACS. Cek dari halaman ACS Server ONT & log CWMP |
+| ONT tidak muncul di Devices | TR069/Inform Enable belum ON, URL salah/port 2123 tertutup, atau VLAN manajemen tidak sampai ke ACS. Cek dari halaman ACS Server ONT & log CWMP |
 | ONT muncul tapi kolom TR-069 tidak berubah | Preset `tr069-bootstrap` belum aktif / event bukan `0 BOOTSTRAP` / ada fault di Admin → Faults. Hapus device dari GenieACS lalu biarkan inform ulang untuk memicu bootstrap lagi |
 | Setelah ganti kredensial, ONT berhenti lapor | Nilai di provision tidak sama dengan yang diharapkan server (autentikasi server sudah dikunci dgn nilai lain). Samakan, atau longgarkan autentikasi server |
 | Summon gagal tapi inform berkala jalan | Alamat Connection Request ONT tidak terjangkau dari server (NAT/VLAN) atau CR password belum sinkron. Cek `ManagementServer.ConnectionRequestURL` di tab Parameters |

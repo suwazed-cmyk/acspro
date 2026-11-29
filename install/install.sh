@@ -77,6 +77,100 @@ langkah() { # $1 label  $2 persen-akhir tahap  $3 fungsi tahap
   if [[ -t 1 ]]; then gambar_bar "$PERSEN" "$label — selesai"; printf '\n'; else echo "    selesai (${PERSEN}%)"; fi
 }
 
+# ================= Port layanan ACS-Pro =================
+# Port default ACS-Pro (bukan bawaan GenieACS 3000/7547/7557/7567).
+# Sebelum dipasang, setiap port diperiksa: bila sudah terpakai
+# aplikasi lain di mesin ini, installer otomatis bergeser ke port
+# bebas berikutnya — port default milik layanan lain tidak direbut.
+# Pada pemasangan ulang, nilai GENIEACS_*_PORT non-default di
+# genieacs.env lama dipertahankan apa adanya agar port tidak
+# berpindah-pindah. Hasil akhir ditulis ke genieacs.env oleh
+# tentukan_port() dan ditampilkan di ringkasan akhir pemasangan.
+PORT_UI_DEF=2121
+PORT_NBI_DEF=2122
+PORT_CWMP_DEF=2123
+PORT_FS_DEF=2124
+PORT_TERRESERVASI="$PORT_UI_DEF $PORT_NBI_DEF $PORT_CWMP_DEF $PORT_FS_DEF"
+PORT_TERISI=""
+CATATAN_PORT=""
+PORT_UI=$PORT_UI_DEF
+PORT_NBI=$PORT_NBI_DEF
+PORT_CWMP=$PORT_CWMP_DEF
+PORT_FS=$PORT_FS_DEF
+ENV_FILE=/opt/genieacs/genieacs.env
+
+port_terpakai() { # $1 nomor port -> benar bila ada listener TCP di sana
+  # Listener milik GenieACS sendiri tidak dihitung: pada pemasangan
+  # ulang, layanan lama masih berjalan di port milik instalasi ini.
+  ss -tlnpH "sport = :$1" 2>/dev/null | grep -v 'genieacs-' | grep -q .
+}
+
+pilih_port() { # $1 port default layanan ini; port final di $PORT_HASIL
+  PORT_HASIL=$1
+  while :; do
+    if [[ " $PORT_TERISI " == *" $PORT_HASIL "* ]]; then PORT_HASIL=$((PORT_HASIL + 1)); continue; fi
+    if [[ $PORT_HASIL -ne $1 && " $PORT_TERRESERVASI " == *" $PORT_HASIL "* ]]; then PORT_HASIL=$((PORT_HASIL + 1)); continue; fi
+    if port_terpakai "$PORT_HASIL"; then PORT_HASIL=$((PORT_HASIL + 1)); continue; fi
+    break
+  done
+  PORT_TERISI="$PORT_TERISI $PORT_HASIL"
+}
+
+ambil_port() { # $1 var global tujuan, $2 nama var env, $3 port default
+  local tujuan="$1" varenv="$2" def="$3" val=""
+  if [[ -f "$ENV_FILE" ]]; then
+    val=$(grep -E "^${varenv}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2)
+  fi
+  if [[ "$val" =~ ^[0-9]+$ && "$val" -ne "$def" ]]; then
+    # Nilai non-default di env lama adalah pilihan yang sudah mapan
+    # (hasil fallback pemasangan sebelumnya atau setelan manual
+    # operator) — pertahankan apa adanya.
+    PORT_HASIL=$val
+    PORT_TERISI="$PORT_TERISI $val"
+  else
+    # Belum ada nilai, atau nilainya masih sama dengan default
+    # (salinan segar dari genieacs.env.example): tetap lewati
+    # pemeriksaan terpakai agar port yang diduduki aplikasi lain
+    # digeser, bukan ditabrak.
+    pilih_port "$def"
+    if [[ $PORT_HASIL -ne $def ]]; then
+      CATATAN_PORT="${CATATAN_PORT}CATATAN: port ${varenv} default ${def} sudah terpakai di mesin ini — diganti otomatis ke ${PORT_HASIL}.\n"
+    fi
+  fi
+  printf -v "$tujuan" '%s' "$PORT_HASIL"
+}
+
+tentukan_port() {
+  # Bibit PORT_TERISI dari nilai env lama lebih dulu, agar port hasil
+  # fallback tidak menabrak port layanan lain yang dipertahankan.
+  # Hanya nilai NON-default yang dibibitkan: nilai yang sama dengan
+  # default akan ditentukan ulang oleh pilih_port dan tidak boleh
+  # menghalangi dirinya sendiri.
+  local nama varenv val defvar def
+  for nama in UI NBI CWMP FS; do
+    varenv="GENIEACS_${nama}_PORT"
+    defvar="PORT_${nama}_DEF"
+    def=${!defvar}
+    if [[ -f "$ENV_FILE" ]]; then
+      val=$(grep -E "^${varenv}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2)
+      [[ "$val" =~ ^[0-9]+$ && "$val" -ne "$def" ]] && PORT_TERISI="$PORT_TERISI $val"
+    fi
+  done
+  ambil_port PORT_UI   GENIEACS_UI_PORT   "$PORT_UI_DEF"
+  ambil_port PORT_NBI  GENIEACS_NBI_PORT  "$PORT_NBI_DEF"
+  ambil_port PORT_CWMP GENIEACS_CWMP_PORT "$PORT_CWMP_DEF"
+  ambil_port PORT_FS   GENIEACS_FS_PORT   "$PORT_FS_DEF"
+  # Tulis nilai final ke env (baris lama dibuang dulu agar tidak dobel)
+  sed -i -E '/^GENIEACS_(UI|NBI|CWMP|FS)_PORT=/d' "$ENV_FILE"
+  {
+    echo "# Port layanan ACS-Pro (ditentukan install.sh saat pemasangan)"
+    echo "GENIEACS_UI_PORT=$PORT_UI"
+    echo "GENIEACS_NBI_PORT=$PORT_NBI"
+    echo "GENIEACS_CWMP_PORT=$PORT_CWMP"
+    echo "GENIEACS_FS_PORT=$PORT_FS"
+  } >> "$ENV_FILE"
+}
+
 # ================= Tahap-tahap pemasangan =================
 t_alat() {
   apt update && apt -y install curl gnupg git ufw
@@ -98,6 +192,8 @@ t_env() {
   id genieacs &>/dev/null || useradd --system --no-create-home --user-group genieacs
   mkdir -p /opt/genieacs/ext /var/log/genieacs
   [[ -f /opt/genieacs/genieacs.env ]] || cp "$SCRIPT_DIR/genieacs.env.example" /opt/genieacs/genieacs.env
+  # Tentukan port layanan (default ACS-Pro + cek terpakai) dan tulis ke env.
+  tentukan_port
   # GENIEACS_UI_JWT_SECRET wajib diisi agar login UI bekerja (v1.2.16) — buat acak otomatis bila belum ada.
   if ! grep -q '^GENIEACS_UI_JWT_SECRET=.\{16,\}' /opt/genieacs/genieacs.env; then
     JWT_SECRET="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 48)"
@@ -117,7 +213,7 @@ t_systemd() {
   for s in cwmp nbi fs ui; do systemctl enable --now genieacs-$s; done
 }
 t_firewall() {
-  ufw allow 7547/tcp comment 'GenieACS CWMP' || true
+  ufw allow "${PORT_CWMP}/tcp" comment 'GenieACS CWMP (ACS-Pro)' || true
 }
 t_import() {
   if [[ "${GENIEACS_SKIP_IMPORT:-0}" == "1" ]]; then
@@ -143,8 +239,11 @@ langkah "Mengimpor konfigurasi ACS-Pro" 100 t_import
 
 echo
 echo "ACS-Pro selesai terpasang (100%). Cek status:  systemctl status genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui"
-echo "UI resmi (ACS-Pro) : http://<IP-SERVER>:3000  (admin/admin — GANTI password setelah login pertama)"
+echo "Port layanan       : UI ${PORT_UI} - CWMP ${PORT_CWMP} - FS ${PORT_FS} - NBI ${PORT_NBI} (khusus localhost)"
+if [[ -n "$CATATAN_PORT" ]]; then printf '%b' "$CATATAN_PORT"; fi
+echo "UI resmi (ACS-Pro) : http://<IP-SERVER>:${PORT_UI}  (admin/admin — GANTI password setelah login pertama)"
+echo "URL TR-069 utk ONT : http://<IP-SERVER>:${PORT_CWMP}  (samakan di profil TR-069 OLT Anda)"
 echo "Kredensial TR-069 : /opt/genieacs/TR069-CREDENTIALS.txt (root saja)"
-echo "Batasi akses UI dari IP admin Anda bila perlu:  ufw allow from <IP-ANDA> to any port 3000 proto tcp"
+echo "Batasi akses UI dari IP admin Anda bila perlu:  ufw allow from <IP-ANDA> to any port ${PORT_UI} proto tcp"
 echo "Log pemasangan    : $LOG_INSTAL"
 
