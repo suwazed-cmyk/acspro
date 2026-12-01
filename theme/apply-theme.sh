@@ -22,7 +22,12 @@ THEME_CSS="$SCRIPT_DIR/genieacs-theme.css"
 
 if [[ $EUID -ne 0 ]]; then echo "Jalankan sebagai root (sudo)."; exit 1; fi
 
-PKG_DIR="$(npm root -g)/genieacs"
+# GenieACS ber-patch (tools/virtual-ip.sh) berjalan dari /opt/genieacs-app; selain itu paket npm
+if grep -q '^ExecStart=.*/opt/genieacs-app/' /etc/systemd/system/genieacs-ui.service 2>/dev/null && [[ -d /opt/genieacs-app/public ]]; then
+  PKG_DIR=/opt/genieacs-app
+else
+  PKG_DIR="$(npm root -g)/genieacs"
+fi
 if [[ ! -d "$PKG_DIR/public" ]]; then
   echo "Paket genieacs tidak ditemukan di $PKG_DIR — tema dilewati."
   exit 1

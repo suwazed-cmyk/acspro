@@ -55,8 +55,8 @@ curl -fsSL https://raw.githubusercontent.com/suwazed-cmyk/acspro/main/install.sh
 Pemasangan berjalan otomatis dengan progress bar 0–100% per tahap, tanpa
 pertanyaan apa pun, dan berhenti di instalasi ACS-Pro:
 
-1. Repo ter-clone ke `/opt/acspro`; Node.js 20 + MongoDB 7.0 + GenieACS
-   terpasang dan berjalan sebagai service systemd.
+1. Repo ter-clone ke `/opt/acspro`; Node.js (20 ke atas) + MongoDB 7.0 + GenieACS
+   ber-patch IP virtual (nonaktif bawaan) terpasang dan berjalan sebagai service systemd.
 2. Konfigurasi **mode final** ter-import otomatis: provision `tr069-only`,
    preset bootstrap + readonly, 3 virtual parameter. Kredensial TR-069
    bawaan **admin/admin**, tersimpan di `/opt/genieacs/TR069-CREDENTIALS.txt`
@@ -99,6 +99,40 @@ Port yang dipakai:
 | 2122 | NBI API | Hanya localhost |
 | 2124 | File Server (firmware) | Terbatas |
 | 2121 | Web UI | Hanya admin (VPN/IP whitelist) |
+
+## Patch IP virtual (NETMAP) — GenieACS yang dimodifikasi
+
+ACS-Pro memasang **GenieACS yang dimodifikasi**: GenieACS v1.2.16 resmi dibangun ulang dari source
+dengan satu tambahan kecil, `tools/virtual-ip.sh` (seluruh isi patch ada di berkas itu, sesuai AGPL-3.0).
+
+Gunanya: bila ONT berada di belakang MikroTik yang memakai **NETMAP** (subnet LAN semua lokasi sama,
+tiap lokasi diterjemahkan ke IP virtual sendiri), ONT melapor ke ACS dengan IP virtual, tetapi alamat
+Summon (`ConnectionRequestURL`) yang dikirim ONT masih berisi IP aslinya. GenieACS asli memakai IP asli
+itu sehingga **Summon gagal**. Patch ini mengganti host alamat Summon dengan IP pengirim, khusus untuk
+IP pengirim di rentang yang Anda tentukan.
+
+**Bawaannya NONAKTIF** — tanpa rentang, perilakunya sama persis dengan GenieACS asli.
+
+```bash
+bash /opt/acspro/tools/virtual-ip.sh status                # cek
+bash /opt/acspro/tools/virtual-ip.sh set 10.20.0.0/16      # aktifkan untuk rentang IP virtual Anda
+bash /opt/acspro/tools/virtual-ip.sh off                   # nonaktifkan
+bash /opt/acspro/tools/virtual-ip.sh rollback              # kembali ke GenieACS asli (npm)
+```
+
+Bila patch gagal dibangun saat pemasangan, ACS-Pro tetap berjalan dengan GenieACS asli.
+
+## Sebagai aplikasi panel Gerbangku
+
+Di [Gerbangku](https://github.com/suwazed-cmyk/gerbangku), ACS-Pro dipasang dari menu **Aplikasi**
+(panel menjalankan `install.sh --addon`). Bedanya dengan pemasangan mandiri:
+
+- UI GenieACS dibuka lewat panel dan cukup login di panel;
+- ONT menghubungi CWMP lewat VPN panel, jadi port CWMP tidak dibuka ke internet;
+- rentang IP virtual untuk patch diisi otomatis oleh panel mengikuti router.
+
+`install.sh` mandiri berhenti bila panel Gerbangku terdeteksi di VPS yang sama (pasang dari menu
+Aplikasi), kecuali dijalankan dengan `--paksa-mandiri`.
 
 ## Mode yang dipakai repo ini (default)
 

@@ -26,7 +26,7 @@ if [[ $EUID -ne 0 ]]; then echo "Jalankan sebagai root (sudo)."; exit 1; fi
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || echo "")"
 if [[ -n "${SRC_DIR}" && -f "${SRC_DIR}/install/install.sh" ]]; then
   # Dijalankan dari dalam clone repo — pakai file lokal.
-  exec bash "${SRC_DIR}/install/install.sh"
+  exec bash "${SRC_DIR}/install/install.sh" "$@"
 fi
 
 # Dijalankan lewat curl | bash — clone dulu.
@@ -38,4 +38,4 @@ if [[ -d "$TARGET/.git" ]]; then
 else
   git clone --depth 1 "$REPO_URL" "$TARGET"
 fi
-exec bash "$TARGET/install/install.sh"
+exec bash "$TARGET/install/install.sh" "$@"

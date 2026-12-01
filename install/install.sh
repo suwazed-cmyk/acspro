@@ -18,6 +18,38 @@ if [[ $EUID -ne 0 ]]; then echo "Jalankan sebagai root (sudo)."; exit 1; fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$SCRIPT_DIR")"
 
+# ================= Mode pemasangan =================
+#   bash install.sh                 mode mandiri (publik)
+#   bash install.sh --addon         mode add-on, dijalankan panel Gerbangku dari menu Aplikasi
+#   bash install.sh --paksa-mandiri mode mandiri walau panel Gerbangku ada di VPS ini
+ADDON=0
+PAKSA=0
+for a in "$@"; do
+  case "$a" in
+    --addon) ADDON=1 ;;
+    --paksa-mandiri) PAKSA=1 ;;
+  esac
+done
+# Panel dikenali dari layanan/folder tetap (tidak ikut nama panel yang bisa diganti)
+ADA_PANEL=0
+if [[ -d /opt/gerbangku ]] || systemctl list-unit-files gerbangku.service --no-legend 2>/dev/null | grep -q '^gerbangku\.service'; then ADA_PANEL=1; fi
+NAMA_PANEL="panel utama"
+if [[ -f /opt/gerbangku/data.json ]] && command -v python3 >/dev/null; then
+  n="$(python3 -c 'import json;print((json.load(open("/opt/gerbangku/data.json")).get("settings") or {}).get("panelName") or "Gerbangku")' 2>/dev/null || true)"
+  [[ -n "$n" ]] && NAMA_PANEL="panel $n"
+fi
+if [[ $ADDON -eq 1 && ! -f "$REPO_DIR/data/panel-link.json" ]]; then
+  echo "Mode add-on hanya bisa dipasang dari ${NAMA_PANEL} (menu Aplikasi → Pasang)."
+  echo "Untuk pemakaian mandiri jalankan: bash install.sh"
+  exit 1
+fi
+if [[ $ADDON -eq 0 && $ADA_PANEL -eq 1 && $PAKSA -eq 0 ]]; then
+  echo "${NAMA_PANEL^} terdeteksi di VPS ini. Pasang ACS-Pro dari menu Aplikasi di ${NAMA_PANEL}"
+  echo "agar login, alamat, dan rentang IP virtual router terhubung otomatis."
+  echo "Bila memang ingin mandiri di VPS yang sama: bash install.sh --paksa-mandiri"
+  exit 1
+fi
+
 # Deteksi codename untuk repo MongoDB
 . /etc/os-release
 case "$VERSION_CODENAME" in
@@ -173,9 +205,13 @@ tentukan_port() {
 
 # ================= Tahap-tahap pemasangan =================
 t_alat() {
-  apt update && apt -y install curl gnupg git ufw
+  apt update && apt -y install curl gnupg git ufw python3
+}
+node_cukup() { # Node.js 20 atau lebih baru sudah ada (mis. Node.js 22 milik panel Gerbangku)
+  command -v node >/dev/null && command -v npm >/dev/null && [[ "$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)" -ge 20 ]]
 }
 t_node() {
+  if node_cukup; then echo "Node.js $(node -v) sudah ada, tidak dipasang ulang."; return 0; fi
   curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
   apt -y install nodejs
 }
@@ -200,19 +236,33 @@ t_env() {
     sed -i '/^#\?GENIEACS_UI_JWT_SECRET=/d' /opt/genieacs/genieacs.env
     echo "GENIEACS_UI_JWT_SECRET=${JWT_SECRET}" >> /opt/genieacs/genieacs.env
   fi
+  if [[ $ADDON -eq 1 ]]; then
+    # Mode add-on: UI hanya untuk panel (dibuka lewat panel), CWMP dijangkau ONT lewat VPN
+    sed -i '/^GENIEACS_UI_INTERFACE=/d' /opt/genieacs/genieacs.env
+    echo "GENIEACS_UI_INTERFACE=127.0.0.1" >> /opt/genieacs/genieacs.env
+    touch /opt/genieacs/.acspro-addon
+  fi
   chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 }
 t_tema() {
   # Tema modern UI resmi (murni tampilan — theme/apply-theme.sh).
   # Bila gagal, instalasi TETAP lanjut dengan UI bawaan.
   bash "$REPO_DIR/theme/apply-theme.sh" || echo "PERINGATAN: tema gagal dipasang — UI tetap bawaan GenieACS, instalasi dilanjutkan."
+  systemctl restart genieacs-ui || true
 }
 t_systemd() {
   cp "$SCRIPT_DIR/systemd/"*.service /etc/systemd/system/
   systemctl daemon-reload
   for s in cwmp nbi fs ui; do systemctl enable --now genieacs-$s; done
 }
+t_patch() {
+  # Patch IP virtual (NETMAP): selalu dipasang, aktif hanya bila rentang diisi.
+  # Bila gagal dibangun, ACS-Pro tetap jalan dengan GenieACS asli.
+  bash "$REPO_DIR/tools/virtual-ip.sh" build || echo "PERINGATAN: patch IP virtual gagal dibangun — GenieACS asli tetap dipakai. Coba lagi: bash $REPO_DIR/tools/virtual-ip.sh build"
+}
 t_firewall() {
+  # Mode add-on: ONT menghubungi CWMP lewat VPN panel, port tidak perlu dibuka ke internet
+  if [[ $ADDON -eq 1 ]]; then echo "Mode add-on: port CWMP tidak dibuka ke internet."; return 0; fi
   ufw allow "${PORT_CWMP}/tcp" comment 'GenieACS CWMP (ACS-Pro)' || true
 }
 t_import() {
@@ -226,19 +276,28 @@ t_import() {
 }
 
 echo "Memasang ACS-Pro (GenieACS + konfigurasi mode manual)..."
-langkah "Menyiapkan alat dasar"        10 t_alat
-langkah "Memasang Node.js 20"          25 t_node
-langkah "Memasang MongoDB 7.0"         50 t_mongo
-langkah "Memasang GenieACS"            70 t_genieacs
-langkah "Menyiapkan user & environment" 76 t_env
-langkah "Memasang tema ACS-Pro"        80 t_tema
-langkah "Mengaktifkan layanan"         86 t_systemd
+langkah "Menyiapkan alat dasar"        8 t_alat
+langkah "Memasang Node.js"             18 t_node
+langkah "Memasang MongoDB 7.0"         38 t_mongo
+langkah "Memasang GenieACS"            50 t_genieacs
+langkah "Menyiapkan user & environment" 54 t_env
+langkah "Mengaktifkan layanan"         60 t_systemd
+langkah "Memasang patch IP virtual"    82 t_patch
+langkah "Memasang tema ACS-Pro"        86 t_tema
 langkah "Mengatur firewall"            88 t_firewall
 echo "    Impor konfigurasi dapat dilewati dengan: GENIEACS_SKIP_IMPORT=1"
 langkah "Mengimpor konfigurasi ACS-Pro" 100 t_import
 
 echo
+if [[ $ADDON -eq 1 ]]; then
+  echo "ACS-Pro terpasang sebagai aplikasi ${NAMA_PANEL} (100%)."
+  echo "UI GenieACS dibuka lewat ${NAMA_PANEL}; rentang IP virtual diatur panel otomatis."
+  echo "Log pemasangan : $LOG_INSTAL"
+  exit 0
+fi
 echo "ACS-Pro selesai terpasang (100%). Cek status:  systemctl status genieacs-cwmp genieacs-nbi genieacs-fs genieacs-ui"
+echo "Patch IP virtual : $(bash "$REPO_DIR/tools/virtual-ip.sh" status 2>/dev/null | head -2 | tr '\n' ' ')"
+echo "                   aktifkan bila router memakai NETMAP: bash $REPO_DIR/tools/virtual-ip.sh set <rentang IP virtual>"
 echo "Port layanan       : UI ${PORT_UI} - CWMP ${PORT_CWMP} - FS ${PORT_FS} - NBI ${PORT_NBI} (khusus localhost)"
 if [[ -n "$CATATAN_PORT" ]]; then printf '%b' "$CATATAN_PORT"; fi
 echo "UI resmi (ACS-Pro) : http://<IP-SERVER>:${PORT_UI}  (admin/admin — GANTI password setelah login pertama)"

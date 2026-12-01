@@ -1,0 +1,8 @@
+{
+  "id": "acspro",
+  "name": "ACS-Pro",
+  "panelLogin": true,
+  "login": "genieacs-jwt",
+  "install": "install.sh --addon",
+  "public": []
+}
