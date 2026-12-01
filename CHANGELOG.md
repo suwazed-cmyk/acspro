@@ -1,5 +1,9 @@
 # Catatan perubahan ACS-Pro
 
+## 1.2.1
+- Daftar perangkat: kolom Status ganda dihapus (UI ACS-Pro sudah punya kolom Status sendiri); susunan kolom kembali sesuai rancangan, termasuk tampilan di HP
+- SN ONT dan RX yang kosong tampil "—", tanpa pil abu-abu kosong
+
 ## 1.2.0
 - Tampilan UI ACS-Pro (bundle UI, paket bahasa Inggris/Indonesia, ikon) ikut terpasang lewat `ui/apply-ui.sh`, di atas GenieACS ber-patch IP virtual maupun paket npm
 - Endpoint `tasks-persistent` untuk tombol aksi UI ACS-Pro: task masuk antrean dan Summon dipicu di latar

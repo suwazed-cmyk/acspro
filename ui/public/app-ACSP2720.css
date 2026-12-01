@@ -437,3 +437,6 @@ html body input,html body button,html body select,html body textarea{font-family
 #content#content .acs-ov .ov-dc b{font-family:var(--acs-mono);font-size:24px;font-weight:700;letter-spacing:-.04em;color:var(--acs-text)}
 #content#content .acs-ov .ov-dc span{font-size:11px;color:var(--acs-muted)}
 #content#content .acs-ov .ov-donut .ov-lg{grid-template-columns:12px minmax(0,1fr) 40px 40px}
+
+/* ACS-Pro 1.2.1: RX kosong tampil "—" tanpa pil */
+span.rx-pill:has(.value-none){background-color:transparent;padding:0;color:#94a3b8;font-weight:400}

@@ -328,17 +328,19 @@ async function main() {
   // 3 PON, 4 ID, 5 SSID, 6 Client, 7 RX, 8 Temp, 9 Uptime, 10 IP PPPoE,
   // 11 IP WAN, 12 SN, 13 Mac, 14 Product Class, 15 Reg Time,
   // 16 Last Inform, 17 TX.
-  const PETA_KOLOM = { 0: 0, 1: 1, 12: 2, 2: 3, 14: 4, 4: 5, 5: 6, 6: 7, 7: 8, 17: 9, 8: 10, 9: 11, 10: 12, 11: 13, 13: 14, 16: 15 };
+  // Kolom Status (slot 2 lama) tidak ditulis: UI ACS-Pro (ui/) sudah menambahkan kolom
+  // Status sendiri (pil Online/Offline) di paling kiri, jadi kolom ini menjadi ganda & kosong.
+  const PETA_KOLOM = { 0: 0, 1: 1, 12: 2, 14: 3, 4: 4, 5: 5, 6: 6, 7: 7, 17: 8, 8: 9, 9: 10, 10: 11, 11: 12, 13: 13, 16: 14 };
   const LABEL_KOLOM = {
-    "ui.index.4.label": "'TIPE'",
-    "ui.index.7.label": "'CLIENT'",
-    "ui.index.8.label": "'RX (dBm)'",
-    "ui.index.9.label": "'TX (dBm)'",
-    "ui.index.10.label": "'SUHU (°C)'",
-    "ui.index.12.label": "'IP PPPOE'",
-    "ui.index.13.label": "'IP TR-069'",
-    "ui.index.14.label": "'MAC'",
-    "ui.index.15.label": "'LAST INFORM'",
+    "ui.index.3.label": "'TIPE'",
+    "ui.index.6.label": "'CLIENT'",
+    "ui.index.7.label": "'RX (dBm)'",
+    "ui.index.8.label": "'TX (dBm)'",
+    "ui.index.9.label": "'SUHU (°C)'",
+    "ui.index.11.label": "'IP PPPOE'",
+    "ui.index.12.label": "'IP TR-069'",
+    "ui.index.13.label": "'MAC'",
+    "ui.index.14.label": "'LAST INFORM'",
   };
   for (let i = gacsConfig.length - 1; i >= 0; i--) {
     const m = /^ui\.index\.(\d+)\.(.+)$/.exec(gacsConfig[i]._id);
@@ -370,12 +372,15 @@ async function main() {
     // menampilkan teks "none" redup bila ID PPPoE kosong, dan
     // kolom SSID (slot 6) tidak bisa diedit inline dari tabel
     // (edit SSID tetap bisa dari halaman detail perangkat).
-    { _id: "ui.index.5.emptyText", value: "'none'" },
-    { _id: "ui.index.6.noInlineEdit", value: "true" },
+    { _id: "ui.index.4.emptyText", value: "'none'" },
+    { _id: "ui.index.5.noInlineEdit", value: "true" },
     { _id: "ui.index.2.components.0.type", value: "'parameter'" },
-    { _id: "ui.index.8.element", value: "'span.rx-pill'" },
-    { _id: "ui.index.8.components.1.type", value: "'overview-dot'" },
-    { _id: "ui.index.8.components.1.chart", value: "'rxpower'" },
+    // Nilai kosong tampil "—" (SN ONT & RX), tanpa pil abu-abu kosong
+    { _id: "ui.index.2.components.0.emptyText", value: "'—'" },
+    { _id: "ui.index.7.element", value: "'span.rx-pill'" },
+    { _id: "ui.index.7.components.0.emptyText", value: "'—'" },
+    { _id: "ui.index.7.components.1.type", value: "'overview-dot'" },
+    { _id: "ui.index.7.components.1.chart", value: "'rxpower'" },
     { _id: "ui.overview.charts.rxpower.label", value: "'RX Power'" },
     // Tiga kategori pill RX (permintaan user 2026-11-28): Bagus
     // (hijau) di atas -24 dBm, Waspada (kuning) -28 s/d -24 dBm,
