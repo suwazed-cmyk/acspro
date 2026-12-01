@@ -38,6 +38,14 @@ if [[ -f /opt/gerbangku/data.json ]] && command -v python3 >/dev/null; then
   n="$(python3 -c 'import json;print((json.load(open("/opt/gerbangku/data.json")).get("settings") or {}).get("panelName") or "Gerbangku")' 2>/dev/null || true)"
   [[ -n "$n" ]] && NAMA_PANEL="panel $n"
 fi
+# GenieACS asli dari ACS TR-069 tidak boleh ditimpa
+PEMASANG=""
+[[ -f /opt/genieacs/.dipasang-oleh ]] && PEMASANG="$(cat /opt/genieacs/.dipasang-oleh)"
+if [[ "$PEMASANG" == "acs-tr069" ]]; then
+  echo "ACS TR-069 (GenieACS asli) sudah terpasang di VPS ini. ACS-Pro dan ACS TR-069 tidak bisa dipasang bersamaan."
+  echo "Lepas ACS TR-069 dulu bila ingin memakai ACS-Pro."
+  exit 1
+fi
 if [[ $ADDON -eq 1 && ! -f "$REPO_DIR/data/panel-link.json" ]]; then
   echo "Mode add-on hanya bisa dipasang dari ${NAMA_PANEL} (menu Aplikasi → Pasang)."
   echo "Untuk pemakaian mandiri jalankan: bash install.sh"
@@ -240,8 +248,9 @@ t_env() {
     # Mode add-on: UI hanya untuk panel (dibuka lewat panel), CWMP dijangkau ONT lewat VPN
     sed -i '/^GENIEACS_UI_INTERFACE=/d' /opt/genieacs/genieacs.env
     echo "GENIEACS_UI_INTERFACE=127.0.0.1" >> /opt/genieacs/genieacs.env
-    touch /opt/genieacs/.acspro-addon
+    touch /opt/genieacs/.addon
   fi
+  echo "acspro" > /opt/genieacs/.dipasang-oleh
   chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 }
 t_tema() {
