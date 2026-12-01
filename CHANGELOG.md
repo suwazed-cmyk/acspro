@@ -1,5 +1,10 @@
 # Catatan perubahan ACS-Pro
 
+## 1.2.0
+- Tampilan UI ACS-Pro (bundle UI, paket bahasa Inggris/Indonesia, ikon) ikut terpasang lewat `ui/apply-ui.sh`, di atas GenieACS ber-patch IP virtual maupun paket npm
+- Endpoint `tasks-persistent` untuk tombol aksi UI ACS-Pro: task masuk antrean dan Summon dipicu di latar
+- UI terpasang ulang otomatis setiap GenieACS dibangun ulang (`tools/virtual-ip.sh build`/`rollback`)
+
 ## 1.1.1
 - Tidak bisa dipasang bersamaan dengan ACS TR-069 di VPS yang sama
 

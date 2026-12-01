@@ -254,9 +254,9 @@ t_env() {
   chown genieacs:genieacs /opt/genieacs/ext /var/log/genieacs
 }
 t_tema() {
-  # Tema modern UI resmi (murni tampilan — theme/apply-theme.sh).
+  # Tampilan UI ACS-Pro (ui/apply-ui.sh). Bila gagal, tema CSS lama dipakai sebagai cadangan.
   # Bila gagal, instalasi TETAP lanjut dengan UI bawaan.
-  bash "$REPO_DIR/theme/apply-theme.sh" || echo "PERINGATAN: tema gagal dipasang — UI tetap bawaan GenieACS, instalasi dilanjutkan."
+  UI_NO_RESTART=1 bash "$REPO_DIR/ui/apply-ui.sh" || bash "$REPO_DIR/theme/apply-theme.sh" || echo "PERINGATAN: tampilan ACS-Pro gagal dipasang — UI tetap bawaan GenieACS, instalasi dilanjutkan."
   systemctl restart genieacs-ui || true
 }
 t_systemd() {
@@ -292,7 +292,7 @@ langkah "Memasang GenieACS"            50 t_genieacs
 langkah "Menyiapkan user & environment" 54 t_env
 langkah "Mengaktifkan layanan"         60 t_systemd
 langkah "Memasang patch IP virtual"    82 t_patch
-langkah "Memasang tema ACS-Pro"        86 t_tema
+langkah "Memasang tampilan ACS-Pro"    86 t_tema
 langkah "Mengatur firewall"            88 t_firewall
 echo "    Impor konfigurasi dapat dilewati dengan: GENIEACS_SKIP_IMPORT=1"
 langkah "Mengimpor konfigurasi ACS-Pro" 100 t_import

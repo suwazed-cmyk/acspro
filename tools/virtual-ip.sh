@@ -42,8 +42,9 @@ fail() { echo "[GAGAL] $*" >&2; exit 1; }
 npm_genie_version() {
   local f
   for f in /usr/lib/node_modules/genieacs/package.json /usr/local/lib/node_modules/genieacs/package.json; do
-    [[ -f "$f" ]] && { grep -oP '"version":\s*"\K[0-9.]+' "$f" | head -1; return; }
+    [[ -f "$f" ]] && { grep -oP '"version":\s*"\K[0-9.]+' "$f" | head -1; return 0; }
   done
+  return 0  # paket npm tidak ditemukan: build memakai v1.2.16
 }
 patched() { grep -q "^ExecStart=.*${APP_DIR}/" /etc/systemd/system/genieacs-cwmp.service 2>/dev/null; }
 cur_value() { grep -E "^${KEY}=" "$ENV_FILE" | tail -n 1 | cut -d= -f2- || true; }
@@ -94,12 +95,22 @@ do_off() {
   ok "Patch IP virtual dinonaktifkan (perilaku GenieACS asli)."
 }
 
+# Tampilan UI ACS-Pro (ui/apply-ui.sh) dipasang ulang setiap GenieACS dibangun/diganti,
+# karena build baru selalu membawa UI bawaan GenieACS.
+apply_ui() {
+  local ui
+  ui="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/ui/apply-ui.sh"
+  [[ -f "$ui" ]] || return 0
+  UI_NO_RESTART=1 bash "$ui" --dir "$1" || echo "PERINGATAN: UI ACS-Pro gagal dipasang di $1 — UI bawaan GenieACS dipakai."
+}
+
 do_rollback() {
   local s bin
   for s in $SERVICES; do
     bin="$(command -v "genieacs-$s" || echo "/usr/bin/genieacs-$s")"
     sed -i "s#^ExecStart=.*#ExecStart=${bin}#" "/etc/systemd/system/genieacs-$s.service"
   done
+  apply_ui "$(npm root -g)/genieacs"
   restart_services $SERVICES
   ok "Kembali ke GenieACS asli (npm). Rentang di ${ENV_FILE} dibiarkan, tidak berpengaruh."
 }
@@ -260,6 +271,7 @@ PYEOF
   mv "${APP_DIR}.new" "$APP_DIR"
   rm -rf "$SRC_DIR"
 
+  apply_ui "$APP_DIR"
   local s
   for s in $SERVICES; do
     sed -i "s#^ExecStart=.*#ExecStart=${node} ${APP_DIR}/bin/genieacs-$s#" "/etc/systemd/system/genieacs-$s.service"

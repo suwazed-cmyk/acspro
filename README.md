@@ -125,6 +125,25 @@ Bila patch gagal dibangun saat pemasangan, ACS-Pro tetap berjalan dengan GenieAC
 Ingin GenieACS dengan UI bawaan (tanpa tema)? Pakai [ACS TR-069](https://github.com/suwazed-cmyk/acs-tr069): GenieACS asli dengan patch IP virtual yang sama.
 ACS-Pro dan ACS TR-069 tidak bisa dipasang bersamaan di VPS yang sama.
 
+## Tampilan UI ACS-Pro
+
+Folder `ui/` berisi tampilan UI ACS-Pro untuk GenieACS 1.2.16: bundle UI (`app-ACSP2720.js/.css`),
+paket bahasa Inggris/Indonesia (`acspro-i18n.js`, dipilih dari menu akun), ikon, dan favicon.
+`ui/apply-ui.sh` memasangnya di atas GenieACS (ber-patch IP virtual atau paket npm):
+
+- menyalin berkas UI ke folder `public` GenieACS;
+- mengarahkan server UI ke bundle ACS-Pro, mengganti judul/ikon halaman, dan menambah endpoint
+  `POST /api/devices/:id/tasks-persistent` (task masuk antrean dan Summon dipicu di latar, tanpa
+  menunggu ONT; dipakai tombol aksi di UI ACS-Pro).
+
+Semua alamat aset relatif, sehingga UI juga jalan di bawah path panel (misalnya `/acs/` di Gerbangku).
+`install.sh` dan `tools/virtual-ip.sh build` memanggilnya otomatis. Manual:
+
+```
+sudo bash ui/apply-ui.sh            # pasang
+sudo bash ui/apply-ui.sh --restore  # kembali ke UI bawaan GenieACS
+```
+
 ## Sebagai aplikasi panel Gerbangku
 
 Di [Gerbangku](https://github.com/suwazed-cmyk/gerbangku), ACS-Pro dipasang dari menu **Aplikasi**
