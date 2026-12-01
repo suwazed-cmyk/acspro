@@ -1,7 +1,7 @@
 # Catatan perubahan ACS-Pro
 
 ## 1.1.1
-- Tidak bisa dipasang bersamaan dengan ACS TR-069 (GenieACS asli) di VPS yang sama
+- Tidak bisa dipasang bersamaan dengan ACS TR-069 di VPS yang sama
 
 ## 1.1.0
 - Patch IP virtual (NETMAP) ikut terpasang: Summon ke ONT di belakang MikroTik dengan NETMAP bekerja; nonaktif sampai rentang diisi (`tools/virtual-ip.sh`)

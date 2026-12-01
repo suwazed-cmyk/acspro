@@ -122,7 +122,7 @@ bash /opt/acspro/tools/virtual-ip.sh rollback              # kembali ke GenieACS
 
 Bila patch gagal dibangun saat pemasangan, ACS-Pro tetap berjalan dengan GenieACS asli.
 
-Ingin GenieACS **tanpa modifikasi**? Pakai [ACS TR-069](https://github.com/suwazed-cmyk/acs-tr069).
+Ingin GenieACS dengan UI bawaan (tanpa tema)? Pakai [ACS TR-069](https://github.com/suwazed-cmyk/acs-tr069): GenieACS asli dengan patch IP virtual yang sama.
 ACS-Pro dan ACS TR-069 tidak bisa dipasang bersamaan di VPS yang sama.
 
 ## Sebagai aplikasi panel Gerbangku
