@@ -1,5 +1,10 @@
 # Catatan perubahan ACS-Pro
 
+## 1.3.1
+- Navbar disamakan dengan NOC Monitor: menu berupa tab setinggi bilah atas dengan garis biru 3 px di bawah menu aktif
+- Judul halaman "ikon rumah › nama halaman" (ada tanda ›) dan ukuran 20 px seperti NOC Monitor
+- Kartu ringkasan tanpa garis warna di tepi kiri; warna cukup di angka
+
 ## 1.3.0
 - Tampilan diselaraskan dengan web Gerbangku: menu tetap di bilah atas (data selebar layar), judul halaman dengan ikon rumah tanpa subjudul, penanda menu aktif biru, copyright di kaki halaman
 - Tampilan desktop 1280 px di layar apa pun: halaman diperkecil otomatis pas selebar layar, tanpa scroll ke samping
