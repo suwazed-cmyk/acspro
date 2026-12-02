@@ -1,5 +1,9 @@
 # Catatan perubahan ACS-Pro
 
+## 1.3.2
+- Tombol muat ulang pindah ke header (ikon, seperti NOC Monitor dan VPS Guard); di Overview menekan Refresh bawaan, di halaman lain memuat ulang halaman
+- "Diperbarui …" di Overview tampil sebagai lencana dengan titik hijau, seperti NOC Monitor
+
 ## 1.3.1
 - Navbar disamakan dengan NOC Monitor: menu berupa tab setinggi bilah atas dengan garis biru 3 px di bawah menu aktif
 - Judul halaman "ikon rumah › nama halaman" (ada tanda ›) dan ukuran 20 px seperti NOC Monitor

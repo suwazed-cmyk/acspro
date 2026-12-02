@@ -34,3 +34,15 @@ html{overflow-x:hidden;overflow-y:scroll}
 /* kartu KPI seperti NOC Monitor: tanpa garis warna di tepi kiri, warna cukup di angka */
 #content#content .acs-ov .ov-kpi.red,#content#content .acs-ov .ov-kpi.amber{border-color:var(--acs-line,#e2e8f0)}
 #content#content .acs-ov .ov-kpi.red::before,#content#content .acs-ov .ov-kpi.amber::before{display:none}
+
+/* tombol muat ulang di header, gaya ikon seperti NOC Monitor */
+#header#header .gk-refresh{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;margin:0;border:1px solid var(--acs-nav-line,#1e293b);border-radius:7px;background:transparent;color:#cbd5e1;cursor:pointer;box-shadow:none}
+#header#header .gk-refresh:hover{background:var(--acs-nav-2,#1e293b);color:#fff}
+#header#header .gk-refresh svg{width:17px;height:17px}
+#header#header .gk-refresh.spin svg{animation:gk-spin .7s linear}
+@keyframes gk-spin{to{transform:rotate(360deg)}}
+/* Overview: tombol Refresh pindah ke header; "Diperbarui …" jadi lencana seperti NOC Monitor */
+#content#content .acs-ov .ov-refresh>button{display:none}
+#content#content .acs-ov .ov-refresh{gap:8px;height:30px;box-sizing:border-box;padding:0 11px;border:1px solid var(--acs-line,#e2e8f0);border-radius:999px;background:#fff;color:var(--acs-text-2,#334155);font-size:12px}
+#content#content .acs-ov .ov-refresh::before{content:"";width:8px;height:8px;border-radius:50%;background:#10b981;flex:none}
+#content#content .acs-ov .ov-refresh:not(:has(.ov-mono)){display:none}

@@ -24,3 +24,33 @@
     new ResizeObserver(function () { fit(); }).observe(p);
   });
 })();
+
+// Tombol muat ulang di header (seperti NOC Monitor / VPS Guard). Header dibuat ulang oleh UI ACS-Pro,
+// jadi tombol dipasang lagi bila hilang. Di halaman yang punya tombol Refresh sendiri (Overview),
+// tombol itu yang ditekan; di halaman lain halaman dimuat ulang.
+(function () {
+  var ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.3L13 11h7V4l-2.3 2.3Z"/></svg>';
+  function label() { return (window.__t && window.__t('Refresh')) || 'Refresh'; }
+  function ensure() {
+    var um = document.querySelector('#header > .user-menu');
+    if (!um || um.querySelector('.gk-refresh')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gk-refresh';
+    b.innerHTML = ICON;
+    b.title = label();
+    b.setAttribute('aria-label', label());
+    b.addEventListener('click', function () {
+      var own = document.querySelector('#content .ov-refresh button');
+      if (own) { if (!own.disabled) own.click(); }
+      else location.reload();
+      b.classList.add('spin');
+      setTimeout(function () { b.classList.remove('spin'); }, 700);
+    });
+    um.insertBefore(b, um.firstChild);
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    ensure();
+    new MutationObserver(ensure).observe(document.body, { childList: true, subtree: true });
+  });
+})();
