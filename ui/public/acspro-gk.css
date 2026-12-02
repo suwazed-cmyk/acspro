@@ -1,47 +1,10 @@
 /* =====================================================================
-   acspro-gk.css — menyelaraskan UI ACS-Pro dengan sistem desain gk-ui
-   (panel Gerbangku, NOC Monitor, VPS Guard): navbar atas menjadi sidebar
-   biru tua di kiri, tata letak dikunci desktop 1280 px (lihat acspro-gk.js),
-   judul halaman bergaya baris judul (ikon rumah › nama halaman), tanpa subjudul.
-   Dimuat setelah app-ACSP2720.css. Selektor #header#header dipakai agar
-   menang atas aturan bundle tanpa !important berlebihan.
+   acspro-gk.css — penyesuaian kecil UI ACS-Pro untuk aplikasi Gerbangku.
+   ACS-Pro tetap memakai menu di bilah atas (tanpa sidebar) agar data tampil
+   selebar layar. Berkas ini hanya mengunci tata letak desktop 1280 px;
+   bila jendela lebih sempit, acspro-gk.js memperkecil halaman pas layar.
+   Dimuat setelah app-ACSP2720.css.
    ===================================================================== */
-:root{--gk-side-w:236px;--gk-nav:#0f172a;--gk-nav-2:#1e293b;--gk-nav-line:#334155;--gk-nav-text:#cbd5e1;--gk-nav-muted:#64748b;--gk-accent:#2563eb}
 html,body{min-width:1280px}
+/* ruang scrollbar selalu ada: skala sama di halaman pendek maupun panjang, tanpa scroll ke samping */
 html{overflow-x:hidden;overflow-y:scroll}
-
-/* ---------- sidebar (dari #header) ---------- */
-#header#header{position:fixed;top:0;bottom:0;left:0;width:var(--gk-side-w);height:auto;min-height:0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:0;padding:0;background:var(--gk-nav);border-right:0;z-index:60;overflow:hidden}
-#header#header>.logo{width:100%;height:56px;padding:0 18px;justify-content:flex-start;border-bottom:1px solid var(--gk-nav-line);flex:none;gap:10px;box-sizing:border-box}
-#header#header>.logo .logo-mark{width:30px;height:30px}
-#header#header>.logo .wordmark{font-size:18px}
-#header#header>.hamburger{display:none!important}
-#header#header>nav{order:1;display:block;flex:1 1 auto;overflow:auto;padding:10px;margin:0;align-self:stretch;width:100%;box-sizing:border-box}
-#header#header>nav>ul>li{width:100%}
-#header#header>nav::before{content:"Menu";display:block;padding:12px 10px 6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gk-nav-muted)}
-#header#header>nav>ul{display:flex;width:100%;flex-direction:column;align-items:stretch;gap:1px}
-#header#header>nav>ul>li>a{display:flex;width:100%;gap:10px;padding:8px 10px;border-radius:7px;color:var(--gk-nav-text);font-size:13.5px;font-weight:500;white-space:normal}
-#header#header nav .nav-icon{display:inline-flex!important;width:17px;height:17px;opacity:.85}
-#header#header nav li svg{width:17px;height:17px;flex:none}
-#header#header>nav>ul>li:hover>a{background:var(--gk-nav-2);color:#fff}
-#header#header>nav>ul>li.active>a{background:var(--gk-nav-2);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--gk-accent)}
-
-/* header di atas konten (seperti aplikasi lain): pilihan bahasa + pengguna di kanan */
-#header#header>.user-menu{position:fixed;top:0;left:var(--gk-side-w);right:0;height:56px;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px;margin:0;padding:0 28px;background:rgba(248,250,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e2e8f0;z-index:55}
-#header#header>.user-menu .lang-select{width:auto;min-width:150px;height:36px;background-color:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:9px}
-#header#header .user-chip{position:relative}
-#header#header .user-chip>summary{height:36px;background:#fff;border:1px solid #e2e8f0;border-radius:999px;color:#0f172a}
-#header#header .user-chip .user-dd{top:calc(100% + 6px);bottom:auto;right:0;left:auto}
-#header#header::after{content:"© 2026 suwazed";order:3;flex:none;margin-top:auto;padding:12px 18px;font-size:11.5px;color:var(--gk-nav-muted);border-top:1px solid var(--gk-nav-line)}
-#header#header>.drawer-wrapper{position:fixed;top:68px;right:18px;left:auto;z-index:56}
-
-/* ---------- konten di kanan sidebar ---------- */
-#content-wrapper{margin-left:var(--gk-side-w);padding-top:56px}
-#content{max-width:1560px}
-
-/* baris judul: ikon rumah › nama halaman (tanpa subjudul) */
-#content>h1,#content .ov-top h1{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;letter-spacing:-.015em;margin:4px 0 14px}
-#content>h1::before,#content .ov-top h1::before{content:"";width:32px;height:32px;flex:none;border:1px solid #e2e8f0;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' d='M12 3 2 11.5l1.3 1.5L5 11.6V21h5.5v-6h3v6H19v-9.4l1.7 1.4 1.3-1.5L12 3Z'/%3E%3C/svg%3E") center/17px no-repeat}
-#content>h1::after,#content .ov-top h1::after{content:"";order:-1;display:none}
-#content .ov-sub{display:none}
-#content .ov-top{align-items:center}
