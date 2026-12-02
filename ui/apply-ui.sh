@@ -92,7 +92,7 @@ s = sub(r'(<link rel="shortcut icon" type="image/png" href="\$\{[A-Za-z_$][A-Za-
 s = sub(r'(<link rel="stylesheet" href="\$\{[A-Za-z_$][A-Za-z0-9_$]*\}">)',
         r'\1\n      <link rel="stylesheet" href="acspro-gk.css?v=1.3.0">'
         r'\n      <script src="acspro-gk.js?v=1.3.0"></script>'
-        r'\n      <script src="acspro-i18n.js?v=1.1.1"></script>', s)
+        r'\n      <script src="acspro-i18n.js?v=1.3.0"></script>', s)
 if n != 6:
     sys.exit("Struktur server UI tidak dikenali (%d/6 bagian cocok) — UI ACS-Pro tidak dipasang." % n)
 

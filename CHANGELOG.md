@@ -3,6 +3,7 @@
 ## 1.3.0
 - Tampilan diselaraskan dengan sistem desain Gerbangku: menu atas menjadi sidebar biru tua di kiri (bahasa dan pengguna di bawah sidebar), judul halaman dengan ikon rumah, tanpa subjudul
 - Tampilan desktop 1280 px di layar apa pun: halaman diperkecil otomatis pas selebar layar, tanpa scroll ke samping
+- Pilihan bahasa hanya English dan Bahasa Indonesia (bawaan English)
 - Lapisan tambahan `acspro-gk.css` dan `acspro-gk.js`; bundle UI ACS-Pro tidak diubah
 
 ## 1.2.2
