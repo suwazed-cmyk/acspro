@@ -90,8 +90,8 @@ s = sub(r'(?:<meta charset="utf-8">\s*)?<title>GenieACS</title>',
 s = sub(r'(<link rel="shortcut icon" type="image/png" href="\$\{[A-Za-z_$][A-Za-z0-9_$]*\}" />)',
         r'\1\n      <link rel="icon" type="image/svg+xml" href="favicon-acsp2720.svg" />\n      <link rel="apple-touch-icon" href="apple-touch-icon-acsp2720.png" />', s)
 s = sub(r'(<link rel="stylesheet" href="\$\{[A-Za-z_$][A-Za-z0-9_$]*\}">)',
-        r'\1\n      <link rel="stylesheet" href="acspro-gk.css?v=1.3.3">'
-        r'\n      <script src="acspro-gk.js?v=1.3.3"></script>'
+        r'\1\n      <link rel="stylesheet" href="acspro-gk.css?v=1.3.4">'
+        r'\n      <script src="acspro-gk.js?v=1.3.4"></script>'
         r'\n      <script src="acspro-i18n.js?v=1.3.0"></script>', s)
 if n != 6:
     sys.exit("Struktur server UI tidak dikenali (%d/6 bagian cocok) — UI ACS-Pro tidak dipasang." % n)
