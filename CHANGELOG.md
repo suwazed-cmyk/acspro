@@ -1,5 +1,10 @@
 # Catatan perubahan ACS-Pro
 
+## 1.3.0
+- Tampilan diselaraskan dengan sistem desain Gerbangku: menu atas menjadi sidebar biru tua di kiri (bahasa dan pengguna di bawah sidebar), judul halaman dengan ikon rumah, tanpa subjudul
+- Tampilan desktop 1280 px di layar apa pun: halaman diperkecil otomatis pas selebar layar, tanpa scroll ke samping
+- Lapisan tambahan `acspro-gk.css` dan `acspro-gk.js`; bundle UI ACS-Pro tidak diubah
+
 ## 1.2.2
 - Perbaikan: layanan GenieACS tidak lagi diarahkan ke /usr/bin/genieacs-* yang tidak ada. Saat pasang/perbarui, ExecStart mengikuti biner yang sebenarnya (build patch IP virtual bila terpasang, selain itu lokasi npm global)
 - `tools/virtual-ip.sh rollback` menolak bila biner GenieACS npm tidak ditemukan, alih-alih menulis path yang salah
