@@ -1,5 +1,9 @@
 # Catatan perubahan ACS-Pro
 
+## 1.2.2
+- Perbaikan: layanan GenieACS tidak lagi diarahkan ke /usr/bin/genieacs-* yang tidak ada. Saat pasang/perbarui, ExecStart mengikuti biner yang sebenarnya (build patch IP virtual bila terpasang, selain itu lokasi npm global)
+- `tools/virtual-ip.sh rollback` menolak bila biner GenieACS npm tidak ditemukan, alih-alih menulis path yang salah
+
 ## 1.2.1
 - Daftar perangkat: kolom Status ganda dihapus (UI ACS-Pro sudah punya kolom Status sendiri); susunan kolom kembali sesuai rancangan, termasuk tampilan di HP
 - SN ONT dan RX yang kosong tampil "—", tanpa pil abu-abu kosong

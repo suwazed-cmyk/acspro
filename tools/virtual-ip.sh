@@ -106,8 +106,10 @@ apply_ui() {
 
 do_rollback() {
   local s bin
+  for s in $SERVICES; do command -v "genieacs-$s" >/dev/null || fail "Biner genieacs-$s dari npm tidak ditemukan; pasang dulu: npm install -g genieacs@1.2 (patch dibiarkan terpasang)."; done
   for s in $SERVICES; do
-    bin="$(command -v "genieacs-$s" || echo "/usr/bin/genieacs-$s")"
+    bin="$(command -v "genieacs-$s" || true)"
+    [[ -n "$bin" ]] || fail "Biner genieacs-$s dari npm tidak ditemukan; pasang dulu: npm install -g genieacs@1.2 (patch dibiarkan terpasang)."
     sed -i "s#^ExecStart=.*#ExecStart=${bin}#" "/etc/systemd/system/genieacs-$s.service"
   done
   apply_ui "$(npm root -g)/genieacs"
