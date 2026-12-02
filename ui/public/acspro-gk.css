@@ -1,10 +1,23 @@
 /* =====================================================================
-   acspro-gk.css — penyesuaian kecil UI ACS-Pro untuk aplikasi Gerbangku.
-   ACS-Pro tetap memakai menu di bilah atas (tanpa sidebar) agar data tampil
-   selebar layar. Berkas ini hanya mengunci tata letak desktop 1280 px;
-   bila jendela lebih sempit, acspro-gk.js memperkecil halaman pas layar.
-   Dimuat setelah app-ACSP2720.css.
+   acspro-gk.css — menyelaraskan UI ACS-Pro dengan sistem desain gk-ui
+   (panel Gerbangku, VPS Guard, NOC Monitor). ACS-Pro tetap memakai menu
+   di bilah atas (tanpa sidebar) agar data tampil selebar layar; unsur lain
+   disamakan: judul halaman "ikon rumah › nama halaman" tanpa subjudul,
+   kunci desktop 1280 px (acspro-gk.js memperkecil halaman pas layar),
+   dan copyright di kaki halaman. Dimuat setelah app-ACSP2720.css.
    ===================================================================== */
 html,body{min-width:1280px}
 /* ruang scrollbar selalu ada: skala sama di halaman pendek maupun panjang, tanpa scroll ke samping */
 html{overflow-x:hidden;overflow-y:scroll}
+
+/* menu aktif: penanda biru seperti sidebar aplikasi lain */
+#header#header>nav>ul>li.active>a{box-shadow:inset 0 -2px 0 #2563eb}
+
+/* judul halaman: ikon rumah › nama halaman (20 px tebal), tanpa subjudul */
+#content>h1,#content .ov-top h1{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.015em;margin:4px 0 14px;color:#0f172a}
+#content>h1::before,#content .ov-top h1::before{content:"";width:32px;height:32px;flex:none;border:1px solid #e2e8f0;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232563eb' d='M12 3 2 11.5l1.3 1.5L5 11.6V21h5.5v-6h3v6H19v-9.4l1.7 1.4 1.3-1.5L12 3Z'/%3E%3C/svg%3E") center/17px no-repeat}
+#content .ov-sub{display:none}
+#content .ov-top{align-items:center}
+
+/* kaki halaman */
+#content::after{content:"ACS-Pro · © 2026 suwazed";display:block;clear:both;text-align:center;color:#94a3b8;font-size:12px;padding:22px 0 8px}

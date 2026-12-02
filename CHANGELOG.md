@@ -1,7 +1,8 @@
 # Catatan perubahan ACS-Pro
 
 ## 1.3.0
-- Tampilan desktop 1280 px di layar apa pun: halaman diperkecil otomatis pas selebar layar, tanpa scroll ke samping; menu tetap di bilah atas agar data tampil selebar layar
+- Tampilan diselaraskan dengan web Gerbangku: menu tetap di bilah atas (data selebar layar), judul halaman dengan ikon rumah tanpa subjudul, penanda menu aktif biru, copyright di kaki halaman
+- Tampilan desktop 1280 px di layar apa pun: halaman diperkecil otomatis pas selebar layar, tanpa scroll ke samping
 - Pilihan bahasa hanya English dan Bahasa Indonesia (bawaan English)
 - Lapisan tambahan `acspro-gk.css` dan `acspro-gk.js`; bundle UI ACS-Pro tidak diubah
 
